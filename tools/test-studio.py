@@ -79,22 +79,24 @@ def main():
         page.evaluate("launchGame('view-game1')")
         page.evaluate("launchGame('view-dashboard')")
         check('with no studio visit, back is still the dashboard', active(page, 'view-dashboard'))
-        # The wall: five pillar records, outlines until earned.
+        # The wall: the five SONGS (Rob, 2026-11-02), outlines until a song's tracks are done.
         page.evaluate("launchGame('view-studio')")
         page.wait_for_timeout(400)
         wall = page.eval_on_selector_all('.st-pillar', "bs => bs.map(b => [b.getAttribute('aria-label'), b.classList.contains('st-lit'), b.querySelector('.st-gold-fill').style.clipPath])")
-        check('five pillar records on the wall', [w[0] for w in wall] == ['Notation', 'Value', 'Rhythm', 'Key Signatures', 'Intervals'], wall)
+        check('five song records on the wall', [w[0] for w in wall] == ['Stomp the Beat', 'The Long Hold', 'Stomp the Beat: Soul', 'Jam City', 'Kool Riffs'], wall)
         check('none lit on a fresh device', not any(w[1] for w in wall), wall)
-        page.click('.st-pillar[aria-label="Key Signatures"]')
-        said = page.eval_on_selector('.st-toast', 'e => e.textContent')
-        check('an unbuilt pillar says coming soon', 'coming soon' in said, said)
-        page.evaluate("""(() => { const p = getG1PathwayProgress(); const ids = g1PathwayStages.map(s => s.id);
-            ids.slice(0, 1).forEach(id => { p.stageProgress[id] = { cleared: true, bestScore: 5 }; });
+        page.evaluate("""(() => { const p = getG1PathwayProgress();
+            p.stageProgress.lines = { cleared: true, bestScore: 5 };
             localStorage.setItem('koolRiffsG1Progress', JSON.stringify(p)); })()""")
         page.evaluate("launchGame('view-dashboard')"); page.evaluate("launchGame('view-studio')")
         page.wait_for_timeout(300)
-        clip = page.eval_on_selector('.st-pillar[aria-label=Notation] .st-gold-fill', 'e => e.style.clipPath')
-        check('a cleared level starts filling the Notation record', clip != 'inset(100% 0% 0% 0%)' and clip != 'inset(100% 0 0 0)', clip)
+        clip = page.eval_on_selector('.st-pillar[aria-label="Stomp the Beat"] .st-gold-fill', 'e => e.style.clipPath')
+        check('a cleared track starts filling its song record', clip != 'inset(100% 0% 0% 0%)' and clip != 'inset(100% 0 0 0)', clip)
+        page.click('.st-pillar[aria-label="Stomp the Beat"]')
+        page.wait_for_timeout(300)
+        check('a record on the wall opens the gold wall', active(page, 'view-wall'))
+        tracks = page.eval_on_selector_all('.wall-track', 'ts => ts.map(t => t.classList.contains("done"))')
+        check('the wall shows the song as tracks, one done', tracks.count(True) == 1, tracks)
         page.evaluate("""(() => { ['Value','Notation','Rhythm'].forEach(()=>{}); })()""")
         page.screenshot(path='/tmp/wall.png')
         check('no script errors', not errors, errors)

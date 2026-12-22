@@ -3142,8 +3142,43 @@ Rob chose it: *"The topics are no longer tiles. They become black records, and o
 - **Built:** the shared shelf (`shelf.js`) with tracks as records, black then gold. Rhythm Stomp Lab is on it. Albums are only groups of a few tracks to keep the list short; a finished album is marked *complete*, not given a metal. **Not built:** platinum and diamond, and the other games' tiles (Staff, Note, Real Smash, Rhythm, Value, Beat Smash): each moves onto the shelf in turn. Riff and Tango teach the record industry as they go.
 - **Songs the student makes are carried and developed** (Beat Smash's bands today). Rob's direction: many interchangeable riffs written by him and his musician friends, four-bar loops that all work together, in categories; each level won unlocks more variety. Parked until the level screens are all on the shelf.
 
+### THE GOLD WALL: BUILT for the tester build (branch `test/tester-build`, 2026-12-22)
+The ruling of 2026-11-02 (`ideas/gold-records.md`) is now built, with the
+channel brief's scoring on top (*"Use gold albums to pass levels and platinum
+and diamond as a point scoring system. Each exercise needs to be worth points
+and time"*). **Every number and every song's track list is in
+`content/wall.js`**, Rob's levers; `wall.js` only reads it.
+- **The five songs, in level order:** Stomp the Beat (L1, The Beat), The Long
+  Hold (L2, The Held Beat), Stomp the Beat: Soul (L3, Splitting the Beat), Jam
+  City (L4, The Pump), Kool Riffs (L5, Syncopation and Review). Studio records
+  `gold1`..`gold5` are these songs (`pillar` now holds the song's place);
+  tapping one, or the gold **Gold records** button in the studio's top strip,
+  opens `view-wall`.
+- **Tracks:** each Stomp Lab album goes on its song; Staff Smash on song 1, Note
+  Smash on song 2 (*"The Long Hold's pitch tracks start at Note Smash"*), Real
+  Smash split over songs 3 to 5. The three recorded songs add *Warm-up with
+  Tango* on their tune, and Long Hold and Soul add *Play the song with the
+  band* (their Beat Smash run, done when topped). A track to do is an empty
+  sleeve (dashed square), a track done black vinyl; metal only on the wall.
+- **Points a track:** 100 when done + best in-game score x `scoreScale[game]`
+  + 1 a second under `par` on the fastest clear. **Gold** = every track done
+  (the level is passed). **Platinum** = 150 a track on average, **diamond**
+  = 200 (song total). A new metal is celebrated once (`koolRiffsWallMetals`).
+- **Time** is measured by wrapping each game's start and record functions
+  (`startSelectedG1Stage` ... `recordRstompResult`); fastest clear per track in
+  `koolRiffsWallTimes`. No game file was changed for it.
+- **Tester-build switches:** `KR_STUDIO_IS_HOME` is `true`; `KR_TEST_BUILD`
+  (content/wall.js) skips Stomp Lab's Artistic License gate, because Value
+  Smash is not on the wall yet. Both are Rob's to reverse.
+- **The jazz studio look:** a block at the end of `style.css` puts the studio
+  room picture, dimmed, with two warm bulbs, behind every screen.
+- `storage-shim.js` (loaded first) stands in for localStorage where a browser
+  refuses it, so the game still plays.
+- Tests: `node tools/test-wall.js` (7 checks); `tools/test-studio.py` updated
+  for the song records (not re-run here: no Playwright in that session).
+
 ### THE STUDIO WALL: five pillar records (Rob, 2026-10-13)
-**REVERSED 2026-11-02, decided, not built:** the wall holds the **songs** (five gold albums: the two Stomp the Beats, The Long Hold, Jam City, Kool Riffs), not the pillars (Rob: *"The kids could care less about the pillars"*). Tapping one plays a short hook. See `ideas/gold-records.md`. What is described below is what is built today.
+**REVERSED 2026-11-02, and BUILT 2026-12-22 (see THE GOLD WALL above):** the wall holds the **songs** (five gold albums: the two Stomp the Beats, The Long Hold, Jam City, Kool Riffs), not the pillars (Rob: *"The kids could care less about the pillars"*). Tapping one plays a short hook. See `ideas/gold-records.md`. What is described below is what is built today.
 Rob simplified the metal ladder: **no platinum or diamond.** The five framed gold records already on the studio wall (`gold1`..`gold5` in `KR_STUDIO_ITEMS`) are the five pillars: Notation (Staff, Note, Real Smash), Value, Rhythm (Beat Smash, Stomp Lab), Key Signatures and Intervals (both "coming soon"). Each is a black record until earned and **fills gold from the bottom** as its levels go gold; every level gold = lit. All five lit = the finale (a pulse and one line from Riff, `studio.finale`, once per device). Progress is read through the dashboard's own helpers (`krHomeStages`, `krHomeValue`, `krHomeBeat`) in `krStudioPillar()`, so the teacher's Open code and per-game getters apply. Tapping a record says the count or "coming soon". A new pillar = one `pillar` id on an item and one case in `krStudioPillar()`. Test: `tools/test-studio.py`.
 
 ### THE KEYBOARD: every game plays from a computer keyboard (Rob, 2026-10-14)

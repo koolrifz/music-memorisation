@@ -1,7 +1,7 @@
 # Gold records: the big game the whole app could live inside
 
-**Status:** DECIDED in shape, 2026-11-02 (see "The ruling" just below). Nothing
-of it built yet. The original brainstorm (2026-10-03) follows it, kept so the
+**Status:** DECIDED in shape, 2026-11-02 (see "The ruling" just below). BUILT
+for the tester build, 2026-12-22: see "THE GOLD WALL" in CLAUDE.md. The original brainstorm (2026-10-03) follows it, kept so the
 reasoning is understood; where the two disagree, the ruling wins.
 
 ## The ruling (Rob, 2026-11-02)
