@@ -2169,3 +2169,101 @@ button.vsmash-tile:active { transform: translateY(2px); }
 .kr-high-row.lit { color: #111a24; background: var(--accent-gold); border-radius: 6px; font-weight: 900; }
 .kr-high-rank { opacity: 0.7; }
 .kr-high-tag { text-align: left; letter-spacing: 3px; }
+
+/* =========================================
+   TESTER BUILD (2026-12-22): THE JAZZ STUDIO, EVERYWHERE
+   =========================================
+   Every screen sits in Riff and Tango's studio: the room picture (the same
+   one the studio is drawn on), dimmed, with two warm bulbs. Cards and the
+   parchment panels stay as they were, so the notation still reads black on
+   paper. Delete this block to go back to the plain backgrounds. */
+:root {
+    --kr-studio-room: url("art/studio/room.webp");
+    --kr-studio-tint: linear-gradient(to bottom, rgba(18,11,44,.30) 0, rgba(14,9,34,.62) 45%, rgba(10,6,24,.86) 100%);
+    --kr-studio-bulbs: radial-gradient(circle at 18% 22%, rgba(255,196,110,.20), rgba(255,196,110,0) 26%), radial-gradient(circle at 84% 20%, rgba(255,196,110,.16), rgba(255,196,110,0) 24%);
+}
+body { background: var(--kr-studio-bulbs), var(--kr-studio-tint), var(--kr-studio-room) center / cover no-repeat fixed, #120c2c; }
+#view-dashboard, #view-rhythm { background: transparent; }
+#view-studio { background: var(--kr-studio-tint), var(--kr-studio-room) center / cover no-repeat, #120c2c; }
+#view-studio .studio-wrap { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#view-tools { background: var(--kr-studio-bulbs), var(--kr-studio-tint), var(--kr-studio-room) center / cover no-repeat, #14122f; }
+.view.kr-frame, .view.kr-room {
+    background-image: var(--kr-grain), var(--kr-studio-bulbs), var(--kr-studio-tint), var(--kr-studio-room);
+    /* five layers: grain, two bulbs, the tint, the room */
+    background-size: 220px 220px, auto, auto, auto, cover;
+    background-position: 0 0, 0 0, 0 0, 0 0, center bottom;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-color: var(--kr-room);
+}
+/* The dashboard's cards: smoked glass with a gold edge, like the control-room window. */
+#view-dashboard .game-card { background: rgba(28,20,62,.78); border-color: rgba(246,201,74,.35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+/* The studio's way to the wall (studio.js). */
+.st-records { position: absolute; top: 8px; right: 114px; z-index: 50; height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #f6c94a; background: linear-gradient(#f6c94a, #d99a14); color: #2a1a00; font: 800 15px 'Trebuchet MS', system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 14px rgba(255,214,120,.6); }
+.st-records:active { transform: translateY(1px); }
+.st-pillar { cursor: pointer; }
+.st-pillar.st-metal-platinum .st-gold-fill { filter: grayscale(1) brightness(1.35) drop-shadow(0 0 8px rgba(235,240,255,.95)); }
+.st-pillar.st-metal-diamond .st-gold-fill { filter: grayscale(1) brightness(1.5) sepia(.2) hue-rotate(170deg) saturate(2.2) drop-shadow(0 0 10px rgba(150,230,255,1)); }
+
+/* =========================================
+   THE GOLD WALL (wall.js)
+   ========================================= */
+#view-wall .wall-panel { max-width: 620px; padding: 18px 12px 16px; }
+#view-wall .kr-guide { margin: 10px 0 12px; text-align: left; }
+.wall-records { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; }
+.wall-record { flex: 1 0 64px; min-width: 64px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 8px; border: 2px solid transparent; border-radius: 12px; background: rgba(255,255,255,.18); font-family: var(--kr-font); color: var(--kr-ink); cursor: pointer; }
+.wall-record.selected { border-color: var(--kr-gold-deep); background: rgba(246,201,74,.28); }
+.wall-record-level { font-size: 13px; color: var(--kr-ink-soft); }
+.wall-record-name { font-size: 13px; line-height: 1.1; text-align: center; }
+
+/* A record. Black vinyl until the song is gold; the gold, platinum and
+   diamond are the only metals in the whole app, and only here and on the wall. */
+.wall-disc { position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; display: block;
+    background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,0) 1px 3px), radial-gradient(circle, #2a2a2a 0 30%, #0c0c0c 70%);
+    box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.wall-disc.big { width: 84px; height: 84px; }
+.wall-disc-label { position: absolute; inset: 34%; border-radius: 50%; background: #c0392b; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+.wall-disc-label::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #111; }
+.wall-disc.metal-none::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(var(--kr-gold) 0 var(--fill, 0%), rgba(0,0,0,.18) var(--fill, 0%) 100%); -webkit-mask: radial-gradient(circle, transparent 64%, #000 65%); mask: radial-gradient(circle, transparent 64%, #000 65%); }
+.wall-disc.metal-gold { background: repeating-radial-gradient(circle, rgba(255,255,255,.18) 0 1px, rgba(0,0,0,0) 1px 3px), radial-gradient(circle at 35% 30%, #fff3b0, #f6c94a 35%, #b07a0c 80%); box-shadow: 0 0 14px rgba(246,201,74,.8); }
+.wall-disc.metal-platinum { background: repeating-radial-gradient(circle, rgba(255,255,255,.3) 0 1px, rgba(0,0,0,0) 1px 3px), radial-gradient(circle at 35% 30%, #ffffff, #dfe4ee 40%, #8d96a8 85%); box-shadow: 0 0 14px rgba(225,232,255,.9); }
+.wall-disc.metal-diamond { background: repeating-radial-gradient(circle, rgba(255,255,255,.35) 0 1px, rgba(0,0,0,0) 1px 3px), conic-gradient(from 20deg, #e8fbff, #9fe3ff, #ffffff, #b9c8ff, #e8fbff, #8fd8ff, #ffffff); box-shadow: 0 0 18px rgba(150,230,255,1); animation: wallSparkle 2.4s ease-in-out infinite; }
+.wall-disc.metal-gold .wall-disc-label, .wall-disc.metal-platinum .wall-disc-label, .wall-disc.metal-diamond .wall-disc-label { background: #1f1c55; }
+@keyframes wallSparkle { 50% { filter: brightness(1.25) saturate(1.3); } }
+@media (prefers-reduced-motion: reduce) { .wall-disc.metal-diamond { animation: none; } }
+
+.wall-song { text-align: left; }
+.wall-song-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 10px; }
+.wall-song-titles { flex: 1 1 160px; }
+.wall-song-titles h2 { margin: 0; font: 400 26px/1.05 var(--kr-font); color: var(--kr-ink); }
+.wall-song-sub { margin: 2px 0; color: var(--kr-ink-soft); font-size: 15px; }
+.wall-metal { margin: 2px 0 0; font: 400 17px/1.2 var(--kr-font); }
+.wall-metal.metal-none { color: var(--kr-ink-soft); }
+.wall-metal.metal-gold { color: #9a6a00; }
+.wall-metal.metal-platinum { color: #5b6475; }
+.wall-metal.metal-diamond { color: #1f6f9a; }
+.wall-hook { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid var(--kr-gold-deep); background: #1f1c55; color: var(--kr-gold); font: 400 17px var(--kr-font); cursor: pointer; }
+.wall-hook.playing { background: var(--kr-gold); color: #1f1c55; }
+.wall-nums { display: flex; gap: 10px; }
+.wall-num { flex: 1; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.35); border: 1px solid rgba(138,100,48,.45); }
+.wall-num b { display: block; font: 400 28px/1 var(--kr-font); color: var(--kr-ink); }
+.wall-num span { font-size: 14px; color: var(--kr-ink-soft); }
+.wall-goal { margin: 10px 0 6px; font: 400 18px/1.2 var(--kr-font); color: var(--kr-ink); }
+.wall-bar { position: relative; height: 14px; border-radius: 7px; background: rgba(0,0,0,.18); overflow: visible; margin-bottom: 14px; }
+.wall-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, #d99a14, #f6c94a); transition: width .6s ease; }
+.wall-bar-tick { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; }
+.wall-bar-tick.tick-platinum { background: #8d96a8; }
+.wall-bar-tick.tick-diamond { background: #3fb6e6; }
+.wall-tracks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.wall-track { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(138,100,48,.55); background: rgba(255,255,255,.42); color: var(--kr-ink); text-align: left; cursor: pointer; font-family: inherit; }
+.wall-track:focus-visible { outline: 3px solid var(--kr-gold-deep); outline-offset: 2px; }
+.wall-track.done { background: rgba(255,255,255,.62); }
+.wall-track.locked { opacity: .55; cursor: default; }
+.wall-sleeve { flex: none; width: 30px; height: 30px; border: 2px dashed var(--kr-paper-dark); border-radius: 3px; background: rgba(255,255,255,.35); }
+.wall-vinyl { flex: none; width: 30px; height: 30px; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(255,255,255,.1) 0 1px, rgba(0,0,0,0) 1px 3px), radial-gradient(circle, #c0392b 0 18%, #111 19% 100%); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.wall-track-words { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wall-track-name { font: 400 17px/1.15 var(--kr-font); }
+.wall-track-detail { font-size: 14px; color: var(--kr-ink-soft); }
+.wall-track-go { flex: none; padding: 6px 12px; border-radius: 16px; background: #3aa83a; color: #fff; font: 400 16px var(--kr-font); box-shadow: 0 2px 0 #1f6b1f; }
+.wall-track.done .wall-track-go { background: #1f1c55; color: var(--kr-gold); box-shadow: 0 2px 0 #0e0c2e; }
+.wall-rules { margin: 14px 2px 0; font-size: 14px; line-height: 1.35; color: var(--kr-ink-soft); }

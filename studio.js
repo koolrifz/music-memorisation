@@ -23,7 +23,7 @@
    studio a game's "back to the dashboard" returns here instead.
    ========================================= */
 
-const KR_STUDIO_IS_HOME = false;   // true: the studio is what opens first. Rob's call.
+const KR_STUDIO_IS_HOME = true;    // true: the studio is what opens first. Rob's call (on for the tester build, 2026-12-22).
 const KR_STUDIO_W = 412;
 const KR_STUDIO_H = 738;
 const KR_STUDIO_K = 412 / 572;
@@ -54,11 +54,14 @@ const KR_STUDIO_AREAS = {
    l, t, w: left, top and width in ROOM pixels; nw x nh: the picture's own
    size, which gives the height. z: stacking, front instruments higher. */
 const KR_STUDIO_ITEMS = [
-    { id: 'gold1', pillar: 'notation', art: 'studio.goldrecord', l: 91,  t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
-    { id: 'gold2', pillar: 'value', art: 'studio.goldrecord', l: 185, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
-    { id: 'gold3', pillar: 'rhythm', art: 'studio.goldrecord', l: 262, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
-    { id: 'gold4', pillar: 'keys', art: 'studio.goldrecord', l: 343, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
-    { id: 'gold5', pillar: 'intervals', art: 'studio.goldrecord', l: 435, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
+    // THE WALL IS THE SONGS (Rob, 2026-11-02): record n is song n of
+    // content/wall.js, in level order. `pillar` is kept as the hook the wall
+    // code looks for; its value is now the song's place on the wall.
+    { id: 'gold1', pillar: 0, art: 'studio.goldrecord', l: 91,  t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
+    { id: 'gold2', pillar: 1, art: 'studio.goldrecord', l: 185, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
+    { id: 'gold3', pillar: 2, art: 'studio.goldrecord', l: 262, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
+    { id: 'gold4', pillar: 3, art: 'studio.goldrecord', l: 343, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
+    { id: 'gold5', pillar: 4, art: 'studio.goldrecord', l: 435, t: 238, w: 52,  nw: 113, nh: 132, z: 1 },
     { id: 'congas', art: 'studio.congas', l: 360, t: 490, w: 84,  nw: 143, nh: 176, z: 3 },
     { id: 'bass',   art: 'studio.bass',   l: 436, t: 372, w: 84,  nw: 106, nh: 267, z: 3 },
     { id: 'vibes',  art: 'studio.vibes',  l: 456, t: 548, w: 116, nw: 209, nh: 191, z: 3 },
@@ -104,19 +107,20 @@ function krStudioPillar(pillar) {
 function krStudioWallRefresh() {
     const els = krStudio.els;
     let lit = 0;
-    KR_STUDIO_ITEMS.filter(i => i.pillar).forEach(item => {
+    const walls = KR_STUDIO_ITEMS.filter(i => i.pillar != null);
+    walls.forEach(item => {
         const b = els.items[item.id];
-        const pr = krStudioPillar(item.pillar);
-        const f = pr.total ? pr.done / pr.total : 0;
-        const full = f >= 1;
+        const song = KR.wallData.songs[item.pillar];
+        const s = song ? krWallSong(song) : { done: 0, total: 0, metal: 'none' };
+        const f = s.total ? s.done / s.total : 0;
+        const full = s.metal !== 'none';
         if (full) lit++;
         b.classList.toggle('st-lit', full);
+        ['gold', 'platinum', 'diamond'].forEach(m => b.classList.toggle('st-metal-' + m, s.metal === m));
         b.querySelector('.st-gold-fill').style.clipPath = 'inset(' + ((1 - f) * 100) + '% 0 0 0)';
-        b.dataset.done = pr.done;
-        b.dataset.total = pr.total;
-        b.dataset.soon = pr.soon ? '1' : '';
+        b.dataset.song = song ? song.id : '';
     });
-    const all = lit === KR_STUDIO_ITEMS.filter(i => i.pillar).length;
+    const all = lit === walls.length;
     els.stage.classList.toggle('st-finale', all);
     if (all) {
         let seen = false;
@@ -204,13 +208,14 @@ function krStudioBuild() {
         img.alt = '';
         b.onclick = () => krStudioPickItem(item);
         els.items[item.id] = b;
-        if (item.pillar) {
+        if (item.pillar != null) {
             b.classList.add('st-pillar');
             img.classList.add('st-gold-base');
             const fill = krStudioMake('img', 'st-gold-fill', b);
             fill.src = krStudioArt(item.art);
             fill.alt = '';
-            b.setAttribute('aria-label', KR.t('studio.pillar.' + item.pillar));
+            const song = KR.wallData.songs[item.pillar];
+            b.setAttribute('aria-label', song ? KR.t('wall.song.' + song.id) : KR.t('studio.instrument.gold'));
         }
         if (area && !area.open) {
             const lock = krStudioMake('div', 'st-lock', stage);
@@ -257,6 +262,13 @@ function krStudioBuild() {
     // The top strip: who is playing, help, and the way to the dashboard.
     els.top = krStudioMake('div', null, stage);
     els.hi = krStudioMake('div', 'st-hi', els.top);
+    // The tester build's way to the wall: a big button, since the records
+    // on the wall itself are small to tap.
+    const records = krStudioMake('button', 'st-records', els.top);
+    records.type = 'button';
+    records.textContent = KR.t('wall.open');
+    records.setAttribute('aria-label', KR.t('wall.open.label'));
+    records.onclick = () => enterWall();
     const help = krStudioMake('button', 'st-icon st-help', els.top); // text-ok
     help.type = 'button';
     help.textContent = '?';
@@ -318,10 +330,9 @@ function krStudioPickCoach(who) {
 function krStudioPickItem(item) {
     const area = KR_STUDIO_AREAS[item.id];
     if (!area) {
-        const b = krStudio.els.items[item.id];
-        const name = KR.t('studio.pillar.' + item.pillar);
-        krStudioToast(b.dataset.soon ? KR.t('studio.pillar.soon', { name: name })
-            : KR.t('studio.pillar.progress', { name: name, done: b.dataset.done, total: b.dataset.total }));
+        // A record on the wall opens the gold wall at that song (wall.js).
+        const song = KR.wallData.songs[item.pillar];
+        enterWall(song ? song.id : null);
         return;
     }
     if (krStudio.focus !== area.who) {
@@ -447,6 +458,7 @@ function krStudioShow() {
     krStudioRender();
     krStudioWallRefresh();
     krStudioFit();
+    if (typeof krWallCelebrate === 'function') krWallCelebrate(() => krStudioWallRefresh());
 }
 
 // launchGame lives in script.js and knows nothing of the studio. Wrapping it

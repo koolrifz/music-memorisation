@@ -4,19 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=portrait">
     <title>Kool Riffs - Music Mastery</title>
+    <meta name="claude:search" content="Kool Riffs is a music-reading game for primary school students, set in a jazz recording studio with Riff the piano-playing dog and Tango the drumming cat. Players smash notes on the staff, count and stomp rhythms, and earn gold, platinum and diamond records for five songs on the studio wall.">
+    <script src="storage-shim.js?v=20261222a"></script>
     <script src="https://cdn.jsdelivr.net/npm/vexflow@3.0.9/releases/vexflow-min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Lilita+One&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" sizes="48x48" href="art/logo/icon-48.png">
     <link rel="apple-touch-icon" href="art/logo/icon-192.png">
-    <link rel="stylesheet" href="style.css?v=20261101a">
+    <link rel="stylesheet" href="style.css?v=20261222a">
 </head>
 <body>
 
 <!-- THE STUDIO (studio.js): the two coaches in their studio, the front door to every game. -->
 <div id="view-studio" class="view">
     <div class="studio-wrap"><div id="studio-stage"></div></div>
+</div>
+
+<!-- THE GOLD WALL (wall.js, content/wall.js): the five songs, their tracks, points and records. -->
+<div id="view-wall" class="view kr-room">
+    <div class="game-nav">
+        <button class="btn-back" onclick="leaveWall()" data-text="wall.back"></button>
+    </div>
+    <div class="kr-panel wall-panel">
+        <h1 data-text="wall.title"></h1>
+        <div class="kr-guide" id="wall-guide">
+            <img class="kr-guide-portrait" hidden alt="">
+            <div class="kr-guide-text"></div>
+        </div>
+        <div class="wall-records" id="wall-records" role="list"></div>
+        <div class="wall-song" id="wall-song"></div>
+    </div>
 </div>
 
 <!-- METRONOME AND TUNER (tools.js): full screen, opened from Riff's piano in the studio. -->
@@ -1130,37 +1148,39 @@
 </div>
 
 <!-- Words, dialogue, pictures and sounds by ID - loaded first, see docs/language-files-plan.md -->
-<script src="text.js?v=20261101a"></script>
-<script src="keeper.js?v=20261101a"></script>
-<script src="high-scores.js?v=20261101a"></script>
-<script src="lang/en-US.js?v=20261101a"></script>
-<script src="lang/en-GB.js?v=20261101a"></script>
-<script src="teacher-codes.js?v=20261101a"></script>
-<script src="content/dialogue.js?v=20261101a"></script>
-<script src="content/art.js?v=20261101a"></script>
-<script src="content/audio.js?v=20261101a"></script>
-<script src="content/songs.js?v=20261101a"></script>
-<script src="shelf.js?v=20261101a"></script>
-<script src="staff-numbers.js?v=20261101a"></script>
-<script src="script.js?v=20261101a"></script>
-<script src="rhythm.js?v=20261101a"></script>
-<script src="rhythm-audio.js?v=20261101a"></script>
-<script src="stomp-round.js?v=20261101a"></script>
-<script src="rhythm-stomp-lab.js?v=20261101a"></script>
-<script src="value-smash.js?v=20261101a"></script>
-<script src="beat-smash-band.js?v=20261101a"></script>
-<script src="beat-pads.js?v=20261101a"></script>
-<script src="beat-smash.js?v=20261101a"></script>
-<script src="stomp-song-core.js?v=20261101a"></script>
-<script src="content/stomp-songs.js?v=20261101a"></script>
-<script src="content/stomp-the-beat-beats.js?v=20261101a"></script>
-<script src="content/stomp-the-beat-soul-beats.js?v=20261101a"></script>
-<script src="content/the-long-hold-beats.js?v=20261101a"></script>
-<script src="tango-puppet.js?v=20261101a"></script>
-<script src="stomp-song.js?v=20261101a"></script>
-<script src="dashboard.js?v=20261101a"></script>
-<script src="studio.js?v=20261101a"></script>
-<script src="tools.js?v=20261101a"></script>
-<script src="keyboard.js?v=20261101a"></script>
+<script src="text.js?v=20261222a"></script>
+<script src="keeper.js?v=20261222a"></script>
+<script src="high-scores.js?v=20261222a"></script>
+<script src="lang/en-US.js?v=20261222a"></script>
+<script src="lang/en-GB.js?v=20261222a"></script>
+<script src="teacher-codes.js?v=20261222a"></script>
+<script src="content/dialogue.js?v=20261222a"></script>
+<script src="content/art.js?v=20261222a"></script>
+<script src="content/audio.js?v=20261222a"></script>
+<script src="content/songs.js?v=20261222a"></script>
+<script src="content/wall.js?v=20261222a"></script>
+<script src="shelf.js?v=20261222a"></script>
+<script src="staff-numbers.js?v=20261222a"></script>
+<script src="script.js?v=20261222a"></script>
+<script src="rhythm.js?v=20261222a"></script>
+<script src="rhythm-audio.js?v=20261222a"></script>
+<script src="stomp-round.js?v=20261222a"></script>
+<script src="rhythm-stomp-lab.js?v=20261222a"></script>
+<script src="value-smash.js?v=20261222a"></script>
+<script src="beat-smash-band.js?v=20261222a"></script>
+<script src="beat-pads.js?v=20261222a"></script>
+<script src="beat-smash.js?v=20261222a"></script>
+<script src="stomp-song-core.js?v=20261222a"></script>
+<script src="content/stomp-songs.js?v=20261222a"></script>
+<script src="content/stomp-the-beat-beats.js?v=20261222a"></script>
+<script src="content/stomp-the-beat-soul-beats.js?v=20261222a"></script>
+<script src="content/the-long-hold-beats.js?v=20261222a"></script>
+<script src="tango-puppet.js?v=20261222a"></script>
+<script src="stomp-song.js?v=20261222a"></script>
+<script src="dashboard.js?v=20261222a"></script>
+<script src="studio.js?v=20261222a"></script>
+<script src="wall.js?v=20261222a"></script>
+<script src="tools.js?v=20261222a"></script>
+<script src="keyboard.js?v=20261222a"></script>
 </body>
 </html>
